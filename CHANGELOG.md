@@ -1,3 +1,11 @@
+2.0.2 / 2026-12-27
+------------------
+
+### Security
+
+- Fixed quadratic processing time for softbreaks separated by non-text tokens.
+
+
 2.0.1 / 2026-05-20
 ------------------
 
