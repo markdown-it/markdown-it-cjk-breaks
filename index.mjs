@@ -6,9 +6,8 @@ function is_surrogate (c1, c2) {
 
 function is_hangul (c) {
   // require('unicode-10.0.0/Script/Hangul/regex')
-  /* eslint-disable max-len, no-misleading-character-class */
+  // eslint-disable-next-line no-misleading-character-class
   return /[\u1100-\u11FF\u302E\u302F\u3131-\u318E\u3200-\u321E\u3260-\u327E\uA960-\uA97C\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uFFA0-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC]/.test(c)
-  /* eslint-enable max-len */
 }
 
 function process_inlines (tokens) {
@@ -54,7 +53,7 @@ function process_inlines (tokens) {
     }
 
     if (remove_break) {
-      tokens[i].type    = 'text'
+      tokens[i].type = 'text'
       tokens[i].content = ''
     }
   }
