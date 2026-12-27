@@ -11,33 +11,28 @@ function is_hangul (c) {
 }
 
 function process_inlines (tokens) {
+  let last, next
+  let nextText = 0
+
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'softbreak') continue
 
-    // default last/next character to space
-    let last = ' '
-    let next = ' '
+    // Find the surrounding characters once per gap between text tokens.
+    if (i >= nextText) {
+      let prevText = i - 1
+      while (prevText >= 0 && tokens[prevText].type !== 'text') prevText--
 
-    for (let j = i - 1; j >= 0; j--) {
-      if (tokens[j].type !== 'text') continue
-      if (tokens[j].content.length === 0) break
+      nextText = i + 1
+      while (nextText < tokens.length && tokens[nextText].type !== 'text') nextText++
 
-      const c1 = tokens[j].content.charCodeAt(tokens[j].content.length - 2)
-      const c2 = tokens[j].content.charCodeAt(tokens[j].content.length - 1)
+      const left = prevText >= 0 ? tokens[prevText].content : ''
+      const right = nextText < tokens.length ? tokens[nextText].content : ''
+      const leftPair = is_surrogate(left.charCodeAt(left.length - 2), left.charCodeAt(left.length - 1))
+      const rightPair = is_surrogate(right.charCodeAt(0), right.charCodeAt(1))
 
-      last = tokens[j].content.slice(is_surrogate(c1, c2) ? -2 : -1)
-      break
-    }
-
-    for (let j = i + 1; j < tokens.length; j++) {
-      if (tokens[j].type !== 'text') continue
-      if (tokens[j].content.length === 0) break
-
-      const c1 = tokens[j].content.charCodeAt(0)
-      const c2 = tokens[j].content.charCodeAt(1)
-
-      next = tokens[j].content.slice(0, is_surrogate(c1, c2) ? 2 : 1)
-      break
+      // Missing and empty text tokens both count as a space.
+      last = left.slice(leftPair ? -2 : -1) || ' '
+      next = right.slice(0, rightPair ? 2 : 1) || ' '
     }
 
     let remove_break = false
@@ -55,6 +50,8 @@ function process_inlines (tokens) {
     if (remove_break) {
       tokens[i].type = 'text'
       tokens[i].content = ''
+      // This empty text token is now the left neighbor of later breaks in the gap.
+      last = ' '
     }
   }
 }

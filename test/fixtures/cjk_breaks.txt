@@ -88,3 +88,15 @@ bar
 <p><strong>foo</strong>
 bar</p>
 .
+
+Remove only the first break between wide characters, but both before ZWSP
+.
+あ
+`x`
+い
+`y`
+​う
+.
+<p>あ<code>x</code>
+い<code>y</code>​う</p>
+.
